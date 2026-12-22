@@ -271,7 +271,7 @@
       <h2 class="text-3xl font-bold text-center mb-3">Portfolio</h2>
       <p class="text-center text-gray-500 mb-3 max-w-2xl mx-auto">The sites below are <strong>fictional demo examples</strong> created to showcase the quality and style of work you can expect. They are not real businesses. Your website will be fully customised for your brand.</p>
       <p class="text-center text-xs text-gray-400 mb-10 max-w-2xl mx-auto italic">Disclaimer: All business names, addresses, phone numbers, and content shown in these demo sites are entirely fictional and used for illustrative purposes only. Any resemblance to real businesses, organisations, or persons — living or dead — is purely coincidental. Jonabby &amp; Co. Enterprises claims no affiliation with any similarly named real-world entity.</p>
-      <div class="grid md:grid-cols-2 gap-6">
+      <div id="demo-grid" class="grid md:grid-cols-2 gap-6">
 
         <!-- Study Abroad Premium -->
         <div class="bg-white rounded-xl overflow-hidden shadow-sm border border-gray-100 relative">
@@ -605,6 +605,14 @@
 
       </div>
 
+      <!-- SHOW ALL DEMOS (cards past the first 6 are hidden by the script at the bottom; without JS all cards show) -->
+      <div class="text-center mt-8">
+        <button id="demo-toggle" type="button" aria-controls="demo-grid" aria-expanded="false" hidden
+          class="border-2 border-green-700 text-green-700 font-semibold px-8 py-3 rounded-full hover:bg-green-700 hover:text-white transition">
+          Show all demos
+        </button>
+      </div>
+
       <!-- GET STARTED CTA -->
       <div class="mt-12 bg-green-700 rounded-2xl px-8 py-10 text-center text-white">
         <h3 class="text-2xl font-bold mb-2">Seen something you like?</h3>
@@ -860,6 +868,34 @@
     const navMenu = document.getElementById('nav-menu');
     navToggle.addEventListener('click', () => navMenu.classList.toggle('hidden'));
     function closeNav() { navMenu.classList.add('hidden'); }
+
+    // Portfolio: show the first 6 demo cards, reveal the rest on the same page
+    (function () {
+      const SHOW_FIRST = 6;
+      const grid = document.getElementById('demo-grid');
+      const btn = document.getElementById('demo-toggle');
+      if (!grid || !btn) return;
+      const extra = Array.from(grid.children).slice(SHOW_FIRST);
+      if (!extra.length) return;
+      const total = grid.children.length;
+      let open = false;
+      function render() {
+        extra.forEach(card => { card.hidden = !open; });
+        btn.textContent = open ? 'Show fewer demos' : 'Show all ' + total + ' demos';
+        btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      }
+      btn.addEventListener('click', () => {
+        open = !open;
+        render();
+        if (open) {
+          extra[0].querySelector('a').focus({ preventScroll: true });
+        } else {
+          document.getElementById('portfolio').scrollIntoView({ behavior: 'smooth' });
+        }
+      });
+      btn.hidden = false;
+      render();
+    })();
   </script>
 
 </body>
